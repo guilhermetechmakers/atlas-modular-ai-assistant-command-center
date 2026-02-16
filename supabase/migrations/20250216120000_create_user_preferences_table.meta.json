@@ -1,0 +1,12 @@
+{
+  "migration_name": "20250216120000_create_user_preferences_table",
+  "created_at": "2025-02-16T12:00:00Z",
+  "description": "Create user_preferences table for settings/preferences page with RLS.",
+  "tables_created": ["user_preferences"],
+  "tables_modified": [],
+  "tables_deleted": [],
+  "breaking_changes": false,
+  "rollback_sql": "DROP TABLE IF EXISTS user_preferences CASCADE;",
+  "estimated_rows": 0,
+  "requires_downtime": false
+}

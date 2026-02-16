@@ -13,7 +13,7 @@ import Research from '@/pages/Research'
 import Calendar from '@/pages/Calendar'
 import Finance from '@/pages/Finance'
 import Agents from '@/pages/Agents'
-import Settings from '@/pages/Settings'
+import Preferences from '@/pages/Settings/Preferences'
 import Admin from '@/pages/Admin'
 import Audit from '@/pages/Audit'
 import NotFound from '@/pages/NotFound'
@@ -54,7 +54,8 @@ export default function App() {
             <Route path="calendar" element={<Calendar />} />
             <Route path="finance" element={<Finance />} />
             <Route path="agents" element={<Agents />} />
-            <Route path="settings" element={<Settings />} />
+            <Route path="settings" element={<Preferences />} />
+            <Route path="settings/preferences" element={<Preferences />} />
             <Route path="admin" element={<Admin />} />
             <Route path="audit" element={<Audit />} />
           </Route>

@@ -1,0 +1,6 @@
+export { ProfileSettings } from './ProfileSettings'
+export { Integrations } from './Integrations'
+export { Security } from './Security'
+export { BillingAndPlan } from './BillingAndPlan'
+export { ExportAndBackup } from './ExportAndBackup'
+export { SelfHosting } from './SelfHosting'
