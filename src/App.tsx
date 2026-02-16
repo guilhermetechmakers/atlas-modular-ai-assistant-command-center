@@ -6,6 +6,7 @@ import Landing from '@/pages/Landing'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import PasswordReset from '@/pages/PasswordReset'
+import EmailVerification from '@/pages/EmailVerification'
 import Dashboard from '@/pages/Dashboard'
 import Projects from '@/pages/Projects'
 import Content from '@/pages/Content'
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<PasswordReset />} />
+          <Route path="/verify-email" element={<EmailVerification />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/help" element={<Help />} />

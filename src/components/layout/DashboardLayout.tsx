@@ -1,12 +1,51 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { Menu, Bell } from 'lucide-react'
 import { AppSidebar } from './AppSidebar'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { supabase } from '@/lib/supabase'
 
 export function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [authCheck, setAuthCheck] = useState<'loading' | 'allowed' | 'redirect'>('loading')
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthCheck('allowed')
+      return
+    }
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (error) {
+        setAuthCheck('redirect')
+        return
+      }
+      if (!session?.user) {
+        navigate('/login', { replace: true })
+        setAuthCheck('redirect')
+        return
+      }
+      if (!session.user.email_confirmed_at) {
+        navigate('/verify-email', { replace: true })
+        setAuthCheck('redirect')
+        return
+      }
+      setAuthCheck('allowed')
+    })
+  }, [navigate])
+
+  if (authCheck === 'loading') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-label="Loading" />
+      </div>
+    )
+  }
+
+  if (authCheck === 'redirect') {
+    return null
+  }
 
   return (
     <div className="flex min-h-screen bg-background">

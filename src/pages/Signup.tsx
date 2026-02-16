@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { supabase } from '@/lib/supabase'
+import { toast } from 'sonner'
 
 const signupSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -25,9 +27,32 @@ export default function Signup() {
     resolver: zodResolver(signupSchema),
   })
 
-  const onSubmit = async (_data: SignupForm) => {
-    await new Promise((r) => setTimeout(r, 500))
-    navigate('/dashboard')
+  const onSubmit = async (data: SignupForm) => {
+    if (!supabase) {
+      toast.error('Authentication is not configured.')
+      return
+    }
+    const { data: authData, error } = await supabase.auth.signUp({
+      email: data.email,
+      password: data.password,
+      options: {
+        data: { workspace_name: data.workspaceName },
+      },
+    })
+    if (error) {
+      toast.error(error.message ?? 'Sign up failed.')
+      return
+    }
+    if (authData.user?.identities?.length === 0) {
+      toast.error('An account with this email already exists. Try logging in.')
+      return
+    }
+    if (authData.user?.email_confirmed_at) {
+      navigate('/dashboard', { replace: true })
+      return
+    }
+    navigate('/verify-email', { replace: true })
+    toast.success('Check your email for the verification link.')
   }
 
   return (

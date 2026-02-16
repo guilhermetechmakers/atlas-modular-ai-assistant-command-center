@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { supabase } from '@/lib/supabase'
+import { toast } from 'sonner'
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -19,14 +21,31 @@ export default function Login() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
   })
 
-  const onSubmit = async (_data: LoginForm) => {
-    await new Promise((r) => setTimeout(r, 500))
-    navigate('/dashboard')
+  const onSubmit = async (data: LoginForm) => {
+    if (!supabase) {
+      toast.error('Authentication is not configured.')
+      return
+    }
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
+      email: data.email,
+      password: data.password,
+    })
+    if (error) {
+      toast.error(error.message ?? 'Invalid email or password.')
+      setError('root', { message: error.message ?? 'Invalid email or password.' })
+      return
+    }
+    if (authData.user && !authData.user.email_confirmed_at) {
+      navigate('/verify-email', { replace: true })
+      return
+    }
+    navigate('/dashboard', { replace: true })
   }
 
   return (
@@ -38,6 +57,11 @@ export default function Login() {
           <CardDescription>Enter your email and password to access your workspace.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {errors.root && (
+            <p className="rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+              {errors.root.message}
+            </p>
+          )}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
