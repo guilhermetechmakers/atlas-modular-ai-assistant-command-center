@@ -1,35 +1,76 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
+import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import Landing from '@/pages/Landing'
+import Login from '@/pages/Login'
+import Signup from '@/pages/Signup'
+import PasswordReset from '@/pages/PasswordReset'
+import Dashboard from '@/pages/Dashboard'
+import Projects from '@/pages/Projects'
+import Content from '@/pages/Content'
+import Research from '@/pages/Research'
+import Calendar from '@/pages/Calendar'
+import Finance from '@/pages/Finance'
+import Agents from '@/pages/Agents'
+import Settings from '@/pages/Settings'
+import Admin from '@/pages/Admin'
+import Audit from '@/pages/Audit'
+import NotFound from '@/pages/NotFound'
+import Error500 from '@/pages/Error500'
+import Privacy from '@/pages/Privacy'
+import Terms from '@/pages/Terms'
+import Help from '@/pages/Help'
 
-function App() {
-  const [count, setCount] = useState(0)
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5,
+      gcTime: 1000 * 60 * 10,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+})
 
+export default function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<PasswordReset />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/error" element={<Error500 />} />
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="projects" element={<Projects />} />
+            <Route path="content" element={<Content />} />
+            <Route path="research" element={<Research />} />
+            <Route path="calendar" element={<Calendar />} />
+            <Route path="finance" element={<Finance />} />
+            <Route path="agents" element={<Agents />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="admin" element={<Admin />} />
+            <Route path="audit" element={<Audit />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: 'rgb(var(--card))',
+            border: '1px solid rgb(var(--border))',
+            color: 'rgb(var(--card-foreground))',
+          },
+        }}
+      />
+    </QueryClientProvider>
   )
 }
-
-export default App
